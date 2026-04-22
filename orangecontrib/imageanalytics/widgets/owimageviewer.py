@@ -237,6 +237,7 @@ class OWImageViewer(OWWidget):
     title_attr: Optional[Variable] = settings.ContextSetting(None)
 
     imageSize: int = settings.Setting(100)
+    imageSizeRatio: float = settings.Setting(1)
     selected_items: Set[str] = settings.ContextSetting(set(), schema_only=True)
     autoCommit: bool = settings.Setting(True)
     graph_name = "thumbnailView"
@@ -288,13 +289,21 @@ class OWImageViewer(OWWidget):
             callback=self.updateSize,
             createLabel=False
         )
+        
+        gui.hSlider(
+            self.controlArea, self, "imageSizeRatio",
+            box="Image Size Ratio", minValue=1, maxValue=8, step=1,
+            callback=self.updateSize,
+            createLabel=False
+        )
+
         gui.rubber(self.controlArea)
 
         gui.auto_commit(self.buttonsArea, self, "autoCommit", "Send", box=False)
 
         self.thumbnailView = IconView(
             resizeMode=IconView.Adjust,
-            iconSize=QSize(self.imageSize, self.imageSize),
+            iconSize=QSize(int(self.imageSize*self.imageSizeRatio), self.imageSize),
             layoutMode=IconView.Batched,
             batchSize=200,
         )
@@ -445,7 +454,7 @@ class OWImageViewer(OWWidget):
         self._successcount = 0
 
     def updateSize(self):
-        self.thumbnailView.setIconSize(QSize(self.imageSize, self.imageSize))
+        self.thumbnailView.setIconSize(QSize(int(self.imageSize*self.imageSizeRatio), self.imageSize))
 
     def updateTitles(self):
         titles = column_data_as_str(self.data, self.title_attr)
